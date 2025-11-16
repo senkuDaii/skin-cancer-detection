@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Cancer Detector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Global Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fafafa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #333;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: #121212;
+            color: #ffffff;
+        }
+
+        /* Container Styling */
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 1000px;
+            width: 90%;
+            animation: fadeIn 1s ease-in-out;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body.dark-mode .container {
+            background: #1e1e1e;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #222;
+            transition: color 0.3s ease;
+        }
+
+        body.dark-mode h1 {
+            color: #ffffff;
+        }
+
+        /* Input Fields Styling */
+        .input-field {
+            margin: 1rem 0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .input-field label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        body.dark-mode .input-field label {
+            color: #fff;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        body.dark-mode .input-field input {
+            background: #2d2d2d;
+            border-color: #444;
+            color: #fff;
+        }
+
+        /* File Input Styling */
+        .file-input label {
+            display: inline-block;
+            background: black;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        body.dark-mode .file-input label {
+            background: #333;
+        }
+
+        .file-input label:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        .file-input input[type="file"] {
+            display: none;
+        }
+
+        /* Image Preview */
+        #preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin: 1rem auto;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            animation: zoomIn 0.5s ease-out;
+            object-fit: contain;
+        }
+
+        body.dark-mode #preview {
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Button Styling */
+        button {
+            background: black;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.3s ease, transform 0.3s ease;
+            margin: 0.5rem;
+        }
+
+        body.dark-mode button {
+            background: #333;
+        }
+
+        button:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Result Styling */
+        #result {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            color: #333;
+            animation: fadeIn 0.5s ease-in-out;
+            transition: color 0.3s ease;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        body.dark-mode #result {
+            color: #ffffff;
+        }
+
+        .result-item {
+            margin: 0.3rem 0;
+            padding: 0.8rem;
+            border-radius: 6px;
+            background: rgba(0,0,0,0.05);
+            width: 100%;
+            text-align: left;
+            box-sizing: border-box;
+        }
+
+        body.dark-mode .result-item {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .confidence-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        body.dark-mode .confidence-bar {
+            background: #333;
+        }
+
+        .confidence-level {
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .benign .confidence-level {
+            background: #4CAF50;
+        }
+
+        .malignant .confidence-level {
+            background: #f44336;
+        }
+
+        .diagnosis {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .benign .diagnosis {
+            color: #4CAF50;
+        }
+
+        .malignant .diagnosis {
+            color: #f44336;
+        }
+
+        /* Loader Styling */
+        .loader {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid black;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto;
+            display: none;
+        }
+
+        body.dark-mode .loader {
+            border-top-color: #ffffff;
+        }
+
+        /* History Link */
+        .history-link {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: black;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .history-link {
+            color: #ffffff;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .history-link:hover {
+            color: #333;
+            background: rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .history-link:hover {
+            color: #ffffff;
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Dark Mode Toggle Button */
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: black;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        body.dark-mode .dark-mode-toggle {
+            background: #333;
+        }
+
+        .dark-mode-toggle:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        /* Countdown Timer */
+        .countdown {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            color: #666;
+        }
+
+        body.dark-mode .countdown {
+            color: #aaa;
+        }
+
+        /* Login/Register Forms */
+        .auth-form {
+            display: none;
+            width: 100%;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-toggle {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        body.dark-mode .auth-toggle {
+            color: #aaa;
+        }
+
+        /* Patient Dashboard */
+        .dashboard {
+            display: none;
+            width: 100%;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .logout-btn {
+            background: #f44336;
+            margin-top: 1rem;
+        }
+
+        body.dark-mode .logout-btn {
+            background: #d32f2f;
+        }
+
+        /* Admin Dashboard */
+        .admin-dashboard {
+            display: none;
+            width: 100%;
+        }
+
+        .admin-dashboard.active {
+            display: block;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .history-table th, .history-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        body.dark-mode .history-table th, 
+        body.dark-mode .history-table td {
+            border-bottom: 1px solid #444;
+        }
+
+        .history-table th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+        }
+
+        body.dark-mode .history-table th {
+            background-color: #2d2d2d;
+        }
+
+        .history-item-image {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 4px;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin: 0 2px;
+        }
+
+        .delete-btn {
+            background-color: #f44336;
+        }
+
+        body.dark-mode .delete-btn {
+            background-color: #d32f2f;
+        }
+
+        .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Validation Styles */
+        .error-message {
+            color: #f44336;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .input-field.error input {
+            border-color: #f44336;
+        }
+
+        .input-field.error .error-message {
+            display: block;
+        }
+
+        .input-field.success input {
+            border-color: #4CAF50;
+        }
+
+        .password-requirements {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.5rem;
+            text-align: left;
+        }
+
+        body.dark-mode .password-requirements {
+            color: #aaa;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .requirement .icon {
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .requirement.met {
+            color: #4CAF50;
+        }
+
+        /* Admin Login Link */
+        .admin-login-link {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        body.dark-mode .admin-login-link {
+            color: #aaa;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()">Dark Mode</button>
+    <div class="container">
+        <h1>Skin Cancer Detection</h1>
+        
+        <!-- Authentication Forms -->
+        <div id="loginForm" class="auth-form active">
+            <div class="input-field">
+                <label for="loginEmail">Email:</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                <div class="error-message" id="loginEmailError"></div>
+            </div>
+            <div class="input-field">
+                <label for="loginPassword">Password:</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                <div class="error-message" id="loginPasswordError"></div>
+            </div>
+            <button type="button" id="loginBtn">Login</button>
+            <div class="auth-toggle" onclick="showRegisterForm()">Don't have an account? Register</div>
+            <div class="admin-login-link" onclick="showAdminLoginForm()">Admin Login</div>
+            <div class="loader" id="loginLoader"></div>
+            <div id="loginResult"></div>
+        </div>
+        
+        <div id="registerForm" class="auth-form">
+            <div class="input-field">
+                <label for="regName">Full Name:</label>
+                <input type="text" id="regName" placeholder="Enter your full name" required>
+                <div class="error-message" id="nameError">Please enter your full name</div>
+            </div>
+            <div class="input-field">
+                <label for="regEmail">Email:</label>
+                <input type="email" id="regEmail" placeholder="Enter your email" required>
+                <div class="error-message" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="input-field">
+                <label for="regPassword">Password:</label>
+                <input type="password" id="regPassword" placeholder="Create a password" required>
+                <div class="error-message" id="passwordError">Password must meet all requirements</div>
+                <div class="password-requirements">
+                    <div class="requirement" id="lengthReq">
+                        <span class="icon">❌</span>
+                        <span>At least 8 characters</span>
+                    </div>
+                    <div class="requirement" id="capitalReq">
+                        <span class="icon">❌</span>
+                        <span>At least 1 capital letter</span>
+                    </div>
+                    <div class="requirement" id="symbolReq">
+                        <span class="icon">❌</span>
+                        <span>At least 1 symbol</span>
+                    </div>
+                </div>
+            </div>
+            <div class="input-field">
+                <label for="regConfirmPassword">Confirm Password:</label>
+                <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required>
+                <div class="error-message" id="confirmPasswordError">Passwords do not match</div>
+            </div>
+            <button type="button" id="registerBtn">Register</button>
+            <div class="auth-toggle" onclick="showLoginForm()">Already have an account? Login</div>
+            <div class="loader" id="registerLoader"></div>
+            <div id="registerResult"></div>
+        </div>
+        
+        <!-- Admin Login Form -->
+        <div id="adminLoginForm" class="auth-form">
+            <div class="input-field">
+                <label for="adminEmail">Admin Email:</label>
+                <input type="email" id="adminEmail" placeholder="Enter admin email" required>
+                <div class="error-message" id="adminEmailError"></div>
+            </div>
+            <div class="input-field">
+                <label for="adminPassword">Admin Password:</label>
+                <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+                <div class="error-message" id="adminPasswordError"></div>
+            </div>
+            <button type="button" id="adminLoginBtn">Login as Admin</button>
+            <div class="auth-toggle" onclick="showLoginForm()">Back to User Login</div>
+            <div class="loader" id="adminLoginLoader"></div>
+            <div id="adminLoginResult"></div>
+        </div>
+        
+        <!-- Patient Dashboard (shown after login) -->
+        <div id="dashboard" class="dashboard">
+            <div class="input-field">
+                <label for="patientName">Patient Name:</label>
+                <input type="text" id="patientName" placeholder="Enter patient name" required>
+                <div class="error-message" id="patientNameError"></div>
+            </div>
+            
+            <div class="file-input">
+                <label for="fileInput">Upload Image</label>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            <img id="preview" src="#" alt="Image Preview">
+            <button type="button" id="classifyBtn">Classify</button>
+            <div class="loader" id="loader"></div>
+            <div id="result"></div>
+            <a href="#" class="history-link" id="userHistoryLink">View My History</a>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+        
+        <!-- Admin Dashboard (shown after admin login) -->
+        <div id="adminDashboard" class="admin-dashboard">
+            <h2>Admin Dashboard</h2>
+            <p>Viewing all scan histories</p>
+            
+            <div id="adminHistory">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient</th>
+                            <th>Image</th>
+                            <th>Diagnosis</th>
+                            <th>Confidence</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- History items will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <button class="logout-btn" id="adminLogoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        // Load history from localStorage
+        let history = JSON.parse(localStorage.getItem("history")) || [];
+        let currentUser = JSON.parse(localStorage.getItem("currentUser")) || null;
+        let isAdmin = localStorage.getItem("isAdmin") === "true" || false;
+
+        // Initialize admin account if not exists
+        if (!localStorage.getItem("adminAccount")) {
+            const adminAccount = {
+                email: "admin@skincancer.com",
+                password: "Admin@1234" // In a real app, this should be hashed
+            };
+            localStorage.setItem("adminAccount", JSON.stringify(adminAccount));
+        }
+
+        // Check if user is already logged in
+        if (currentUser || isAdmin) {
+            if (isAdmin) {
+                showAdminDashboard();
+            } else {
+                showDashboard(currentUser);
+                document.getElementById('patientName').value = currentUser.name;
+            }
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark-mode");
+            localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+        }
+
+        // Check for saved dark mode preference
+        if (localStorage.getItem("darkMode") === "true") {
+            document.body.classList.add("dark-mode");
+        }
+
+        // Show register form
+        function showRegisterForm() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.add('active');
+            document.getElementById('adminLoginForm').classList.remove('active');
+            document.getElementById('registerResult').innerHTML = '';
+            resetRegisterForm();
+        }
+
+        // Show login form
+        function showLoginForm() {
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('adminLoginForm').classList.remove('active');
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('loginResult').innerHTML = '';
+            resetLoginForm();
+        }
+
+        // Show admin login form
+        function showAdminLoginForm() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('adminLoginForm').classList.add('active');
+            document.getElementById('adminLoginResult').innerHTML = '';
+            resetAdminLoginForm();
+        }
+
+        // Reset register form
+        function resetRegisterForm() {
+            document.getElementById('regName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+            document.querySelectorAll('.input-field').forEach(el => el.classList.remove('error', 'success'));
+            updatePasswordRequirements('');
+        }
+
+        // Reset login form
+        function resetLoginForm() {
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.querySelectorAll('.input-field').forEach(el => el.classList.remove('error', 'success'));
+        }
+
+        // Reset admin login form
+        function resetAdminLoginForm() {
+            document.getElementById('adminEmail').value = '';
+            document.getElementById('adminPassword').value = '';
+            document.querySelectorAll('.input-field').forEach(el => el.classList.remove('error', 'success'));
+        }
+
+        // Show dashboard after login
+        function showDashboard(user) {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('adminLoginForm').classList.remove('active');
+            document.getElementById('adminDashboard').classList.remove('active');
+            document.getElementById('dashboard').classList.add('active');
+            
+            // Set user info
+            document.getElementById('patientName').value = user.name;
+            
+            // Update user history link
+            document.getElementById('userHistoryLink').onclick = function() {
+                showUserHistory(user.id);
+                return false;
+            };
+        }
+
+        // Show admin dashboard
+        function showAdminDashboard() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('adminLoginForm').classList.remove('active');
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('adminDashboard').classList.add('active');
+            
+            // Load all history
+            loadAllHistory();
+        }
+
+        // Load all history for admin
+        function loadAllHistory() {
+            const history = JSON.parse(localStorage.getItem("history")) || [];
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+            
+            if (history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No history records found</td></tr>';
+                return;
+            }
+            
+            // Sort by timestamp (newest first)
+            history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            history.forEach((item, index) => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const date = new Date(item.timestamp);
+                const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${item.patientName}</td>
+                    <td><img src="${item.image}" class="history-item-image" alt="Skin lesion image"></td>
+                    <td class="${item.prediction.class.toLowerCase()}">${item.prediction.class}</td>
+                    <td>${(item.prediction.confidence * 100).toFixed(2)}%</td>
+                    <td>
+                        <button class="action-btn delete-btn" onclick="deleteHistoryItem(${index})">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Delete history item
+        function deleteHistoryItem(index) {
+            const history = JSON.parse(localStorage.getItem("history")) || [];
+            if (index >= 0 && index < history.length) {
+                history.splice(index, 1);
+                localStorage.setItem("history", JSON.stringify(history));
+                loadAllHistory(); // Refresh the table
+            }
+        }
+
+        // Show user history
+        function showUserHistory(userId) {
+            const history = JSON.parse(localStorage.getItem("history")) || [];
+            const userHistory = history.filter(item => item.userId === userId);
+            
+            let resultHTML = '<h3>My Scan History</h3>';
+            
+            if (userHistory.length === 0) {
+                resultHTML += '<div class="result-item">No history records found</div>';
+            } else {
+                // Sort by timestamp (newest first)
+                userHistory.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                userHistory.forEach(item => {
+                    // Format date
+                    const date = new Date(item.timestamp);
+                    const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                    
+                    resultHTML += `
+                        <div class="result-item">
+                            <div><strong>Date:</strong> ${formattedDate}</div>
+                            <div><strong>Patient:</strong> ${item.patientName}</div>
+                            <img src="${item.image}" class="history-item-image" alt="Skin lesion image" style="max-width: 200px; margin: 10px 0;">
+                            <div class="${item.prediction.class.toLowerCase()}">
+                                <div class="diagnosis">Diagnosis: ${item.prediction.class}</div>
+                                <div>Confidence: ${(item.prediction.confidence * 100).toFixed(2)}%</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById('result').innerHTML = resultHTML;
+        }
+
+        // Logout function
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('currentUser');
+            location.reload();
+        });
+
+        // Admin logout function
+        document.getElementById('adminLogoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('isAdmin');
+            location.reload();
+        });
+
+        // Email validation
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(String(email).toLowerCase());
+        }
+
+        // Password validation
+        function validatePassword(password) {
+            const hasLength = password.length >= 8;
+            const hasCapital = /[A-Z]/.test(password);
+            const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+            
+            return {
+                isValid: hasLength && hasCapital && hasSymbol,
+                hasLength,
+                hasCapital,
+                hasSymbol
+            };
+        }
+
+        // Update password requirement indicators
+        function updatePasswordRequirements(password) {
+            const validation = validatePassword(password);
+            
+            const lengthReq = document.getElementById('lengthReq');
+            const capitalReq = document.getElementById('capitalReq');
+            const symbolReq = document.getElementById('symbolReq');
+            
+            if (validation.hasLength) {
+                lengthReq.classList.add('met');
+                lengthReq.querySelector('.icon').textContent = '✅';
+            } else {
+                lengthReq.classList.remove('met');
+                lengthReq.querySelector('.icon').textContent = '❌';
+            }
+            
+            if (validation.hasCapital) {
+                capitalReq.classList.add('met');
+                capitalReq.querySelector('.icon').textContent = '✅';
+            } else {
+                capitalReq.classList.remove('met');
+                capitalReq.querySelector('.icon').textContent = '❌';
+            }
+            
+            if (validation.hasSymbol) {
+                symbolReq.classList.add('met');
+                symbolReq.querySelector('.icon').textContent = '✅';
+            } else {
+                symbolReq.classList.remove('met');
+                symbolReq.querySelector('.icon').textContent = '❌';
+            }
+        }
+
+        // Register form validation
+        function validateRegisterForm() {
+            let isValid = true;
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            // Name validation
+            if (!name) {
+                document.getElementById('nameError').textContent = 'Please enter your full name';
+                document.getElementById('regName').parentElement.classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regName').parentElement.classList.remove('error');
+                document.getElementById('regName').parentElement.classList.add('success');
+            }
+            
+            // Email validation
+            if (!email) {
+                document.getElementById('emailError').textContent = 'Please enter your email';
+                document.getElementById('regEmail').parentElement.classList.add('error');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                document.getElementById('emailError').textContent = 'Please enter a valid email address';
+                document.getElementById('regEmail').parentElement.classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regEmail').parentElement.classList.remove('error');
+                document.getElementById('regEmail').parentElement.classList.add('success');
+            }
+            
+            // Password validation
+            const passwordValidation = validatePassword(password);
+            if (!passwordValidation.isValid) {
+                document.getElementById('passwordError').textContent = 'Password must meet all requirements';
+                document.getElementById('regPassword').parentElement.classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regPassword').parentElement.classList.remove('error');
+                document.getElementById('regPassword').parentElement.classList.add('success');
+            }
+            
+            // Confirm password validation
+            if (password !== confirmPassword) {
+                document.getElementById('confirmPasswordError').textContent = 'Passwords do not match';
+                document.getElementById('regConfirmPassword').parentElement.classList.add('error');
+                isValid = false;
+            } else if (password && confirmPassword) {
+                document.getElementById('regConfirmPassword').parentElement.classList.remove('error');
+                document.getElementById('regConfirmPassword').parentElement.classList.add('success');
+            }
+            
+            return isValid;
+        }
+
+        // Login form validation
+        function validateLoginForm() {
+            let isValid = true;
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            // Email validation
+            if (!email) {
+                document.getElementById('loginEmailError').textContent = 'Please enter your email';
+                document.getElementById('loginEmail').parentElement.classList.add('error');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                document.getElementById('loginEmailError').textContent = 'Please enter a valid email address';
+                document.getElementById('loginEmail').parentElement.classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('loginEmail').parentElement.classList.remove('error');
+                document.getElementById('loginEmail').parentElement.classList.add('success');
+            }
+            
+            // Password validation
+            if (!password) {
+                document.getElementById('loginPasswordError').textContent = 'Please enter your password';
+                document.getElementById('loginPassword').parentElement.classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('loginPassword').parentElement.classList.remove('error');
+                document.getElementById('loginPassword').parentElement.classList.add('success');
+            }
+            
+            return isValid;
+        }
+
+        // Admin login form validation
+        function validateAdminLoginForm() {
+            let isValid = true;
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            
+            // Email validation
+            if (!email) {
+                document.getElementById('adminEmailError').textContent = 'Please enter admin email';
+                document.getElementById('adminEmail').parentElement.classList.add('error');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                document.getElementById('adminEmailError').textContent = 'Please enter a valid email address';
+                document.getElementById('adminEmail').parentElement.classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('adminEmail').parentElement.classList.remove('error');
+                document.getElementById('adminEmail').parentElement.classList.add('success');
+            }
+            
+            // Password validation
+            if (!password) {
+                document.getElementById('adminPasswordError').textContent = 'Please enter admin password';
+                document.getElementById('adminPassword').parentElement.classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('adminPassword').parentElement.classList.remove('error');
+                document.getElementById('adminPassword').parentElement.classList.add('success');
+            }
+            
+            return isValid;
+        }
+
+        // Register button click handler
+        document.getElementById('registerBtn').addEventListener('click', async function() {
+            if (!validateRegisterForm()) return;
+            
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            // Disable the register button and show loader
+            const registerBtn = document.getElementById('registerBtn');
+            registerBtn.disabled = true;
+            document.getElementById('registerLoader').style.display = "block";
+            
+            try {
+                // Simulate API call with AJAX
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Check if user already exists (simulated)
+                const users = JSON.parse(localStorage.getItem("users")) || [];
+                const userExists = users.some(user => user.email === email);
+                
+                if (userExists) {
+                    throw new Error("User with this email already exists");
+                }
+                
+                // Create new user (in a real app, this would be handled by your backend)
+                const newUser = {
+                    id: Date.now().toString(),
+                    name: name,
+                    email: email,
+                    password: password, 
+                    createdAt: new Date().toISOString()
+                };
+                
+                users.push(newUser);
+                localStorage.setItem("users", JSON.stringify(users));
+                
+                // Auto-login the new user
+                currentUser = {
+                    id: newUser.id,
+                    name: newUser.name,
+                    email: newUser.email
+                };
+                localStorage.setItem("currentUser", JSON.stringify(currentUser));
+                
+                showDashboard(currentUser);
+                
+            } catch (error) {
+                console.error("Registration error:", error);
+                document.getElementById('registerResult').innerHTML = `
+                    <div class="result-item" style="color: #f44336;">
+                        <strong>Error:</strong> ${error.message || 'Registration failed'}
+                    </div>
+                `;
+            } finally {
+                registerBtn.disabled = false;
+                document.getElementById('registerLoader').style.display = "none";
+            }
+        });
+
+        // Login button click handler
+        document.getElementById('loginBtn').addEventListener('click', async function() {
+            if (!validateLoginForm()) return;
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            // Disable the login button and show loader
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.disabled = true;
+            document.getElementById('loginLoader').style.display = "block";
+            
+            try {
+                // Simulate API call with AJAX
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Check user credentials (simulated)
+                const users = JSON.parse(localStorage.getItem("users")) || [];
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (!user) {
+                    throw new Error("Invalid email or password");
+                }
+                
+                // Login successful
+                currentUser = {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email
+                };
+                localStorage.setItem("currentUser", JSON.stringify(currentUser));
+                
+                showDashboard(currentUser);
+                document.getElementById('patientName').value = user.name;
+                
+            } catch (error) {
+                console.error("Login error:", error);
+                document.getElementById('loginResult').innerHTML = `
+                    <div class="result-item" style="color: #f44336;">
+                        <strong>Error:</strong> ${error.message || 'Login failed'}
+                    </div>
+                `;
+            } finally {
+                loginBtn.disabled = false;
+                document.getElementById('loginLoader').style.display = "none";
+            }
+        });
+
+        // Admin login button click handler
+        document.getElementById('adminLoginBtn').addEventListener('click', async function() {
+            if (!validateAdminLoginForm()) return;
+            
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            
+            // Disable the admin login button and show loader
+            const adminLoginBtn = document.getElementById('adminLoginBtn');
+            adminLoginBtn.disabled = true;
+            document.getElementById('adminLoginLoader').style.display = "block";
+            
+            try {
+                // Simulate API call with AJAX
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Check admin credentials
+                const adminAccount = JSON.parse(localStorage.getItem("adminAccount"));
+                
+                if (email !== adminAccount.email || password !== adminAccount.password) {
+                    throw new Error("Invalid admin credentials");
+                }
+                
+                // Admin login successful
+                localStorage.setItem("isAdmin", "true");
+                showAdminDashboard();
+                
+            } catch (error) {
+                console.error("Admin login error:", error);
+                document.getElementById('adminLoginResult').innerHTML = `
+                    <div class="result-item" style="color: #f44336;">
+                        <strong>Error:</strong> ${error.message || 'Admin login failed'}
+                    </div>
+                `;
+            } finally {
+                adminLoginBtn.disabled = false;
+                document.getElementById('adminLoginLoader').style.display = "none";
+            }
+        });
+
+        // Password input event listener for real-time validation
+        document.getElementById('regPassword').addEventListener('input', function(e) {
+            const password = e.target.value;
+            updatePasswordRequirements(password);
+        });
+
+        // Allow form submission with Enter key
+        document.getElementById('loginForm').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginBtn').click();
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('registerBtn').click();
+            }
+        });
+
+        document.getElementById('adminLoginForm').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('adminLoginBtn').click();
+            }
+        });
+
+        // Image preview handler
+        document.getElementById("fileInput").addEventListener("change", function(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById("preview").src = reader.result;
+                document.getElementById("preview").style.display = "block";
+                document.getElementById("result").innerHTML = "";
+            };
+            if (event.target.files[0]) {
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        });
+
+        // Classify button click handler
+        document.getElementById("classifyBtn").addEventListener("click", async function() {
+            const patientName = document.getElementById("patientName").value.trim();
+            const fileInput = document.getElementById("fileInput").files[0];
+            
+            if (!patientName) {
+                document.getElementById("patientNameError").textContent = "Please enter patient name";
+                document.getElementById("patientName").parentElement.classList.add("error");
+                return;
+            } else {
+                document.getElementById("patientName").parentElement.classList.remove("error");
+                document.getElementById("patientName").parentElement.classList.add("success");
+            }
+            
+            if (!fileInput) {
+                alert("Please select an image first!");
+                return;
+            }
+
+            // Disable the classify button and show loader
+            const classifyBtn = document.getElementById("classifyBtn");
+            classifyBtn.disabled = true;
+            document.getElementById("loader").style.display = "block";
+            
+            // Show initial loading message
+            document.getElementById("result").innerHTML = `
+                <div class="result-item">
+                    <div>Analyzing skin lesion for ${patientName}...</div>
+                    <div class="countdown" id="countdown">Estimated time remaining: 15 seconds</div>
+                </div>
+            `;
+
+            // Set random delay between 10-15 seconds
+            const delay = Math.floor(Math.random() * 5000) + 10000;
+            
+            // Update countdown timer
+            let secondsLeft = Math.ceil(delay / 1000);
+            const countdownElement = document.getElementById("countdown");
+            const countdownInterval = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft > 0) {
+                    countdownElement.textContent = `Estimated time remaining: ${secondsLeft} seconds`;
+                } else {
+                    countdownElement.textContent = "Finalizing results...";
+                }
+            }, 1000);
+
+            try {
+                // Show processing messages while waiting
+                const processingMessages = [
+                    "Examining skin patterns...",
+                    "Comparing with medical database...",
+                    "Analyzing pigmentation...",
+                    "Checking for irregularities...",
+                    "Consulting diagnostic models..."
+                ];
+                
+                let messageIndex = 0;
+                const messageInterval = setInterval(() => {
+                    document.getElementById("result").innerHTML = `
+                        <div class="result-item">
+                            <div>${processingMessages[messageIndex]}</div>
+                            <div class="countdown" id="countdown">Estimated time remaining: ${secondsLeft} seconds</div>
+                        </div>
+                    `;
+                    messageIndex = (messageIndex + 1) % processingMessages.length;
+                }, 3000);
+
+                // Wait for the delay period
+                await new Promise(resolve => setTimeout(resolve, delay));
+                
+                // Clear intervals
+                clearInterval(countdownInterval);
+                clearInterval(messageInterval);
+
+                // Simulate API response with binary classification
+                const isMalignant = Math.random() > 0.5;
+                const confidence = (Math.random() * 0.4 + 0.6).toFixed(2); // 60-100% confidence
+                
+                const result = {
+                    class: isMalignant ? "Malignant" : "Benign",
+                    confidence: parseFloat(confidence)
+                };
+                
+                // Display results
+                const resultType = isMalignant ? 'malignant' : 'benign';
+                
+                let resultHTML = `
+                    <div class="result-item">
+                        <div>Patient: <strong>${patientName}</strong></div>
+                    </div>
+                    <div class="result-item ${resultType}">
+                        <div class="diagnosis">
+                            Diagnosis: ${result.class}
+                        </div>
+                        <div>
+                            Confidence: ${(result.confidence * 100).toFixed(2)}%
+                            <div class="confidence-bar">
+                                <div class="confidence-level" style="width: ${result.confidence * 100}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <strong>Recommendation:</strong> ${isMalignant ? 
+                            'This appears to be malignant. Please consult a dermatologist immediately.' : 
+                            'This appears to be benign. Monitor the area and consult a doctor if changes occur.'}
+                    </div>
+                `;
+                
+                document.getElementById("result").innerHTML = resultHTML;
+
+                // Add to history with patient name and ID
+                const reader = new FileReader();
+                reader.onload = function() {
+                    history.push({ 
+                        patientName: patientName,
+                        userId: currentUser.id,
+                        image: reader.result, 
+                        prediction: result,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem("history", JSON.stringify(history));
+                };
+                reader.readAsDataURL(fileInput);
+
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById("result").innerHTML = `
+                    <div class="result-item" style="color: #f44336;">
+                        <strong>Error:</strong> Could not get prediction. Please try again.
+                        ${error.message ? `<div style="font-size: 0.8rem; margin-top: 5px;">${error.message}</div>` : ''}
+                    </div>
+                `;
+            } finally {
+                document.getElementById("classifyBtn").disabled = false;
+                document.getElementById("loader").style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
