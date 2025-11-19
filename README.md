@@ -64,4 +64,12 @@ Open the project folder.
 
 Open CMD in the same folder.
 
-Run the project using:
+Run the project.
+
+
+![Screenshot 2025-11-19 191250](https://github.com/user-attachments/assets/77f2a4d0-56f8-4829-97d2-ac2a2c6a75de)
+![Screenshot 2025-11-19 191239](https://github.com/user-attachments/assets/6e701c3a-d7b4-47cd-ae19-3fbec8523ffc)
+![Screenshot 2025-11-19 191229](https://github.com/user-attachments/assets/2030c941-31b6-4220-a15b-cfd625a8f427)
+![Screenshot 2025-11-19 191149](https://github.com/user-attachments/assets/6a7e2318-27f7-4694-a609-1fc07af3efe0)
+
+
